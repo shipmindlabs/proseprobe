@@ -443,6 +443,19 @@ than dropped in silence, and `score()` says so in its notes whenever the count i
 above zero. Quotation marks around inline quotations are left alone, since
 `quote_rate` is calibrated on them.
 
+## Autocorrected punctuation is the punctuation it stands for
+
+Word processors turn `'` into `’` and `"` into `“` and `”` as you type. Those
+marks are folded to their ASCII forms before any punctuation feature is counted,
+so `quote_rate` and `punctuation_diversity` read an autocorrected draft exactly
+as they read the same prose typed straight, and `quote_rate` quotes the sentence
+it was read from whichever pair of marks the text used.
+
+The guard reads them the same way. `foreign_letter_rate` counts a word token only
+when it carries a letter outside ASCII, so `didn’t` is ordinary English while
+`Zürich` is still a letter from another orthography, and autocorrect alone cannot
+raise a caution.
+
 ## Development
 
 ```bash
