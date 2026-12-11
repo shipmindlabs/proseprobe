@@ -11,10 +11,10 @@ library is willing to make on your behalf.
 ## Status
 
 Pre-alpha. Feature extraction, the calibrated scale with its confidence bands,
-the quoted explanation, the non-native English guard, the one-call report, the
-command line and batch scoring are in place; the bundled reference distributions
-and the guard's thresholds are provisional estimates carried in source form so
-they can be read and replaced.
+the quoted explanation, the leave-one-out check, the non-native English guard,
+the one-call report, the command line and batch scoring are in place; the
+bundled reference distributions and the guard's thresholds are provisional
+estimates carried in source form so they can be read and replaced.
 
 ## Install
 
@@ -278,6 +278,42 @@ the explanation. `explain(result, limit=3)` keeps the three largest shifts and
 says how many smaller ones it left out, and `excerpt_limit` sets how long a quote
 may run. The explanation performs no arithmetic of its own, so it cannot disagree
 with the score it describes.
+
+## How much rests on one feature
+
+A point value drawn from sixteen measurements can still be the gift of one of
+them. `sensitivity(text)` re-scores the same text with each calibrated feature
+left out in turn, so a score that one measurement carries says so.
+
+```python
+from proseprobe import sensitivity
+
+checked = sensitivity(text)
+
+print(checked.summary())
+
+for drop in checked.drops:
+    print(drop.sentence())
+```
+
+Each `Drop` names the feature that was left out and carries the `value`, the
+`interval` and the `band` the text gets without it, the `delta` from the
+baseline, the `logit_shift` the scale attributed to that feature, and whether
+the band `moved_band`. Drops come largest move first, `checked.widest_move` is
+the furthest a single omission takes the point value, `checked.decisive()` lists
+the omissions that change the band, and `checked.baseline` is the score itself.
+`str(checked)` renders the whole check: the summary, one line per drop, and the
+notes.
+
+A drop is a score in its own right, produced by the same scale from the same
+measurements with one reference row removed, so it cannot disagree with the
+baseline. `score(text, references=...)` and `score_features(features,
+references=...)` take the table to score against, which is how the checks are
+made and how a replaced table is scored with.
+`sensitivity_features(features)` checks a `FeatureSet` you already hold, which
+no longer carries the prose the guard reads, so the guard reports `UNEXAMINED`.
+A check holds no threshold: an omission that changes the band is a statement
+about how much weight the point value can bear, not a verdict on the text.
 
 ## One report
 

@@ -7,6 +7,9 @@ it, and a note wherever the text was too short to measure something. Nothing
 here returns a boolean: a number with a stated interval can be argued with, a
 yes cannot.
 
+The table the scale compares against is a parameter, so a score can be taken
+against a replaced or a reduced table and still be the same arithmetic.
+
 When the non-native English guard raises a caution, the evidence is shrunk
 toward the prior and the interval is widened, so the guard can only make a score
 less certain, never larger.
@@ -15,6 +18,7 @@ less certain, never larger.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
@@ -124,10 +128,18 @@ class Score:
         return line
 
 
-def score(text: str, *, confidence: float = DEFAULT_CONFIDENCE) -> Score:
+def score(
+    text: str,
+    *,
+    confidence: float = DEFAULT_CONFIDENCE,
+    references: Sequence[Reference] = REFERENCES,
+) -> Score:
     """Place ``text`` on the calibrated scale with a confidence band."""
     return score_features(
-        extract_features(text), confidence=confidence, guard=inspect_language(text)
+        extract_features(text),
+        confidence=confidence,
+        guard=inspect_language(text),
+        references=references,
     )
 
 
@@ -136,6 +148,7 @@ def score_features(
     *,
     confidence: float = DEFAULT_CONFIDENCE,
     guard: Guard | None = None,
+    references: Sequence[Reference] = REFERENCES,
 ) -> Score:
     """Place an already measured ``FeatureSet`` on the calibrated scale."""
     language = UNEXAMINED if guard is None else guard
@@ -144,7 +157,7 @@ def score_features(
 
     measured: list[tuple[Reference, float]] = []
     deferred: list[str] = []
-    for reference in REFERENCES:
+    for reference in references:
         if word_count < reference.min_words or sentence_count < reference.min_sentences:
             deferred.append(reference.feature)
             continue

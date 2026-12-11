@@ -58,6 +58,7 @@ from .segment import (
     split_sentences,
     split_words,
 )
+from .sensitivity import Drop, Sensitivity, sensitivity, sensitivity_features
 
 __all__ = [
     "ARTICLES",
@@ -85,6 +86,7 @@ __all__ = [
     "Caution",
     "Contribution",
     "DocumentReport",
+    "Drop",
     "Explanation",
     "Feature",
     "FeatureSet",
@@ -97,6 +99,7 @@ __all__ = [
     "Reason",
     "Reference",
     "Score",
+    "Sensitivity",
     "Signal",
     "Span",
     "Unread",
@@ -114,6 +117,8 @@ __all__ = [
     "score_documents",
     "score_features",
     "score_paths",
+    "sensitivity",
+    "sensitivity_features",
     "split_lines",
     "split_paragraphs",
     "split_sentences",
