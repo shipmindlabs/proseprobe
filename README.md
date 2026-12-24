@@ -110,7 +110,8 @@ a wider band); the `band` the point falls in and every band the interval touches
 as `spanned_bands`; one `Contribution` per calibrated feature, largest shift
 first, with its distance from both reference means in standard deviations, a
 signed `logit_shift` and the quoted spans behind it; the `guard` that was applied;
-and `notes` in plain sentences about what limited the result.
+and `notes` in plain sentences about what limited the result. A confidence level
+outside the open interval from 0 to 1 raises `ValueError`.
 
 | band | range |
 | --- | --- |

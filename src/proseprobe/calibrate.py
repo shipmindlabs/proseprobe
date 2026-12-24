@@ -151,6 +151,9 @@ def score_features(
     references: Sequence[Reference] = REFERENCES,
 ) -> Score:
     """Place an already measured ``FeatureSet`` on the calibrated scale."""
+    if not 0.0 < confidence < 1.0:
+        raise ValueError("a confidence level lies between 0 and 1, exclusive")
+
     language = UNEXAMINED if guard is None else guard
     word_count = features.value("word_count")
     sentence_count = features.value("sentence_count")

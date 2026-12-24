@@ -1,6 +1,8 @@
 import dataclasses
 import math
 
+import pytest
+
 from proseprobe import BANDS, FEATURE_SPECS, REFERENCES, extract_features, score, score_features
 
 UNIFORM = (
@@ -38,6 +40,22 @@ def test_even_pacing_scores_higher_than_bursty_pacing():
 
 def test_a_wider_confidence_level_gives_a_wider_band():
     assert score(BURSTY, confidence=0.99).width > score(BURSTY, confidence=0.80).width
+
+
+@pytest.mark.parametrize("confidence", [0.0, 1.0, 1.5, -0.2, float("nan")])
+def test_a_confidence_level_outside_the_open_interval_is_refused(confidence):
+    with pytest.raises(ValueError, match="between 0 and 1, exclusive"):
+        score(BURSTY, confidence=confidence)
+
+
+def test_a_confidence_level_is_refused_even_when_nothing_is_measured():
+    with pytest.raises(ValueError, match="between 0 and 1, exclusive"):
+        score("", confidence=1.5)
+
+
+def test_scoring_a_feature_set_refuses_the_same_confidence_levels():
+    with pytest.raises(ValueError, match="between 0 and 1, exclusive"):
+        score_features(extract_features(BURSTY), confidence=0.0)
 
 
 def test_text_below_every_minimum_reports_the_prior_and_says_why():
