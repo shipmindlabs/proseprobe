@@ -312,7 +312,9 @@ baseline. `score(text, references=...)` and `score_features(features,
 references=...)` take the table to score against, which is how the checks are
 made and how a replaced table is scored with.
 `sensitivity_features(features)` checks a `FeatureSet` you already hold, which
-no longer carries the prose the guard reads, so the guard reports `UNEXAMINED`.
+no longer carries the prose the guard reads, so the guard reports `UNEXAMINED`;
+it and `sensitivity(text)` take the same `references` argument, so a replaced
+table is checked against its own rows.
 A check holds no threshold: an omission that changes the band is a statement
 about how much weight the point value can bear, not a verdict on the text.
 

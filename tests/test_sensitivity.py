@@ -113,6 +113,23 @@ def test_a_reference_subset_scores_only_those_features():
     assert {item.name for item in result.contributions} == {"burstiness", "comma_rate"}
 
 
+def test_the_check_runs_against_the_table_it_is_given():
+    features = extract_features(MACHINE)
+    kept = tuple(row for row in REFERENCES if row.feature in {"burstiness", "comma_rate"})
+    checked = sensitivity_features(features, references=kept)
+    assert checked.baseline.value == score_features(features, references=kept).value
+    assert len(checked.drops) == 2
+    assert {drop.name for drop in checked.drops} == {"burstiness", "comma_rate"}
+    for drop in checked.drops:
+        other = tuple(row for row in kept if row.feature != drop.name)
+        assert len(other) == 1
+        assert drop.value == score_features(features, references=other).value
+
+
+def test_the_bundled_table_is_the_default():
+    assert sensitivity(MACHINE).drops == sensitivity(MACHINE, references=REFERENCES).drops
+
+
 def test_leaving_out_the_only_calibrated_feature_returns_the_prior():
     features = extract_features(MACHINE)
     kept = tuple(row for row in REFERENCES if row.feature == "burstiness")

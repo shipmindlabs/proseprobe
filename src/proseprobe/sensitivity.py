@@ -14,12 +14,13 @@ nothing here holds a threshold.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .calibrate import DEFAULT_CONFIDENCE, Band, Score, score_features
 from .features import FeatureSet, extract_features
 from .guard import Guard, inspect_language
-from .reference import REFERENCES
+from .reference import REFERENCES, Reference
 
 __all__ = ["Drop", "Sensitivity", "sensitivity", "sensitivity_features"]
 
@@ -128,10 +129,18 @@ class Sensitivity:
         return self.text()
 
 
-def sensitivity(text: str, *, confidence: float = DEFAULT_CONFIDENCE) -> Sensitivity:
-    """Score ``text`` and re-score it with each calibrated feature left out."""
+def sensitivity(
+    text: str,
+    *,
+    confidence: float = DEFAULT_CONFIDENCE,
+    references: Sequence[Reference] = REFERENCES,
+) -> Sensitivity:
+    """Score ``text`` against ``references``, then again with each row left out."""
     return sensitivity_features(
-        extract_features(text), confidence=confidence, guard=inspect_language(text)
+        extract_features(text),
+        confidence=confidence,
+        guard=inspect_language(text),
+        references=references,
     )
 
 
@@ -140,12 +149,15 @@ def sensitivity_features(
     *,
     confidence: float = DEFAULT_CONFIDENCE,
     guard: Guard | None = None,
+    references: Sequence[Reference] = REFERENCES,
 ) -> Sensitivity:
-    """Check an already measured ``FeatureSet`` one feature at a time."""
-    baseline = score_features(features, confidence=confidence, guard=guard)
+    """Check an already measured ``FeatureSet`` one row of ``references`` at a time."""
+    baseline = score_features(
+        features, confidence=confidence, guard=guard, references=references
+    )
     collected: list[Drop] = []
     for contribution in baseline.contributions:
-        kept = tuple(row for row in REFERENCES if row.feature != contribution.name)
+        kept = tuple(row for row in references if row.feature != contribution.name)
         without = score_features(features, confidence=confidence, guard=guard, references=kept)
         collected.append(
             Drop(
